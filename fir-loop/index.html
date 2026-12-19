@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fir Loop</title>
+<meta name="claude:search" content="A three-part Christmas site around one 3D tree. An opening animation flies Santa’s sleigh past the moon and round a dark tree to light it, then a scrolling story explains the idea. Decorate is an editor where one line of code runs 600 lights, with carols and gift links. Advent doors is a brick house with 24 windows, each opening on its date with a light trick. Also known as an advent calendar, programmable tree, or LED simulator.">
+<meta name="description" content="Light a 3D Christmas tree with one line of code, then wrap it up and send it to someone.">
+<meta property="og:title" content="Fir Loop">
+<meta property="og:description" content="Light a 3D Christmas tree with one line of code, then wrap it up and send it to someone.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171d4b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23171d4b'/%3E%3Cpath d='M16 4 26 26H6z' fill='%2320665a'/%3E%3Ccircle cx='16' cy='12' r='2' fill='%23ffd98a'/%3E%3Ccircle cx='12' cy='21' r='2' fill='%23ff6f8e'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%239fd0ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="tree" tabindex="0" role="img" aria-label="A snowy evening with a 3D Christmas tree, cabins and a full moon. Drag or use the arrow keys to turn the tree."></canvas>
+<p id="nogl" hidden>This browser can’t draw the tree because WebGL 2 is off or missing. A recent Chrome, Firefox, Safari or Edge will show it.</p>
+
+<nav aria-label="Main">
+  <a class="logo" href="#home">Fir Loop</a>
+  <a href="#studio">Decorate</a>
+  <a href="#doors">Advent doors</a>
+  <button id="sound" aria-pressed="false">Music</button>
+</nav>
+
+<main>
+  <section id="viewHome" class="view" aria-label="Home">
+    <article class="hero">
+      <div>
+        <h1>Fir Loop</h1>
+        <p>Light a Christmas tree with one line of code, then send it to someone you love.</p>
+        <div class="row">
+          <a class="button main" href="#studio">Decorate a tree</a>
+          <button id="replay">Replay with music</button>
+        </div>
+        <p id="countdown"></p>
+      </div>
+    </article>
+    <div id="chapters"></div>
+    <footer>
+      <div>
+        <h2>Today’s door is waiting</h2>
+        <p id="teaserText"></p>
+        <div id="teaser" aria-hidden="true"></div>
+        <div class="row">
+          <a class="button main" href="#doors">Open the Advent doors</a>
+          <a class="button" href="#studio">Decorate a tree</a>
+        </div>
+        <p class="small">The carols are in the public domain and played by a synth inside this page.</p>
+      </div>
+    </footer>
+  </section>
+  <button id="skip" hidden>Skip</button>
+
+  <section id="viewStudio" class="view panel" aria-label="Decorate" hidden>
+    <header>
+      <h1>Decorate</h1>
+      <p>600 lights, one line of code. It runs once for every light, on every frame.</p>
+    </header>
+
+    <div class="editor">
+      <label for="code">Your line of code</label>
+      <div class="field"><pre id="paint" aria-hidden="true"></pre><textarea id="code" rows="3" maxlength="400" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="status"></textarea></div>
+      <p id="status" role="status"></p>
+      <div id="knobs" role="group" aria-label="Numbers in your code"></div>
+      <div class="row">
+        <button id="surprise">Surprise me</button>
+        <button id="undo" disabled>Undo</button>
+      </div>
+    </div>
+
+    <h2>Programs to start from</h2>
+    <div id="presets"></div>
+
+    <h2>Music the lights can hear</h2>
+    <div id="songs" class="row"></div>
+
+    <div class="send">
+      <button id="wrap" class="main">Wrap it as a gift</button>
+      <button id="real">Run it on real lights</button>
+    </div>
+
+    <details>
+      <summary>Everything you can use in the code</summary>
+      <dl id="vars"></dl>
+      <p><b>Colours</b> <code>hsl(hue, saturation, lightness)</code> <code>rgb(r, g, b)</code> <code>mix(one, other, 0.5)</code>, all from 0 to 1. A plain number gives warm white.</p>
+      <p><b>Functions</b> <code>sin cos abs floor fract sqrt</code> <code>pow(v, e)</code> <code>min(a, b)</code> <code>max(a, b)</code> <code>clamp(v, lo, hi)</code> <code>smooth(lo, hi, v)</code> <code>rand(v)</code> <code>noise(x, y)</code></p>
+      <p><b>Logic</b> <code>y &gt; 0.5 ? red : blue</code> style choices, with <code>&lt; &gt; == &amp;&amp; || !</code></p>
+    </details>
+  </section>
+
+  <section id="viewDoors" class="view panel" aria-label="Advent doors" hidden>
+    <header>
+      <h1>Advent doors</h1>
+      <p>One light trick a day until Christmas Eve. Open a window and the tree shows you how it works.</p>
+      <p id="doorStatus" role="status"></p>
+    </header>
+    <div id="house"></div>
+  </section>
+
+  <aside id="lesson" hidden aria-live="polite">
+    <h2 id="lessonTitle"></h2>
+    <pre id="lessonCode" tabindex="0"></pre>
+    <p id="lessonText"></p>
+    <div class="row">
+      <button id="lessonUse" class="main">Change it yourself</button>
+      <button id="lessonPlay" hidden>Play music</button>
+    </div>
+  </aside>
+
+    <div id="gift" hidden>
+      <div id="sealed" class="tag">
+        <h2 id="gTo"></h2>
+        <p id="gFrom"></p>
+        <p id="gWait" hidden>Sealed until Christmas morning.<strong id="gClock"></strong></p>
+        <button id="gOpen" class="main">Switch on the tree</button>
+      </div>
+      <div id="opened" class="note" hidden>
+        <p id="gMsg"></p>
+        <p id="gSign"></p>
+        <button id="gMake" class="main">Make one to send back</button>
+      </div>
+    </div>
+    <button id="endPreview" hidden>Back to editing</button>
+</main>
+
+<dialog id="wrapBox" aria-labelledby="wrapTitle">
+  <form method="dialog">
+    <h2 id="wrapTitle">Wrap this tree</h2>
+    <p>They get a dark tree with your name on the tag. When they switch it on, your lights climb to the top and your message appears.</p>
+    <div class="pair">
+      <label>To <input id="to" maxlength="40" autocomplete="off" placeholder="Their name"></label>
+      <label>From <input id="from" maxlength="40" autocomplete="off" placeholder="Your name"></label>
+    </div>
+    <label>Message <textarea id="msg" rows="3" maxlength="280" placeholder="Something only you would say"></textarea></label>
+    <label>Music when it lights up <select id="song"></select></label>
+    <label class="check" id="sealRow"><input id="seal" type="checkbox"> Keep it sealed until 25 December</label>
+    <p id="linkNote"></p>
+    <div class="row">
+      <button type="button" id="copyLink" class="main">Copy gift link</button>
+      <button type="button" id="preview">See what they’ll see</button>
+      <button value="close">Close</button>
+    </div>
+    <input id="link" readonly aria-label="Gift link" hidden>
+  </form>
+</dialog>
+
+<dialog id="realBox" aria-labelledby="realTitle">
+  <form method="dialog">
+    <h2 id="realTitle">Run it on real lights</h2>
+    <p>This is your line as a complete FastLED sketch. It needs an ESP32, a WS2812B light string and a 5&nbsp;V power supply.</p>
+    <pre id="sketch" tabindex="0"></pre>
+    <p>Join the data wire to pin 5, and join the grounds of the board, string and supply. Power the string from the supply, never through the board. Set <code>MAX_MILLIAMPS</code> no higher than your supply’s rating.</p>
+    <div class="row">
+      <button type="button" id="copySketch" class="main">Copy sketch</button>
+      <button type="button" id="saveSketch">Download .ino</button>
+      <button value="close">Close</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="js/lang.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/doors.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
